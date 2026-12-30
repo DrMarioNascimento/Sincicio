@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#102830" />
+    <title>Sincício</title>
+    <meta
+      name="description"
+      content="Da célula ao organismo: divisão, ritmo, tecido, órgão e homeostase."
+    />
+    <link rel="icon" type="image/svg+xml" href="/Sincicio/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="/Sincicio/leitura/leitura.css?v=20261230c" />
+    <script type="module" crossorigin src="/Sincicio/assets/pages-Cm28Fpa-.js"></script>
+    <link rel="stylesheet" crossorigin href="/Sincicio/assets/pages-BYmsayK1.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="/Sincicio/leitura/leitura.js?v=20261230c" defer></script>
+  </body>
+</html>

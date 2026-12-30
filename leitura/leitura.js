@@ -10,12 +10,43 @@
       <p>O coração funciona assim. As células do miocárdio são ligadas umas às outras por <strong>junções comunicantes</strong> (<em>gap junctions</em>), que deixam o impulso elétrico passar de célula em célula. Por isso o músculo cardíaco se comporta como se fosse uma célula só: um <strong>sincício funcional</strong>. Daí o nome.</p>
       <p>O Sincício sobe quatro degraus: <strong>Célula</strong>, <strong>Tecido</strong>, <strong>Órgão</strong> e <strong>Sistemas</strong>. Em cada um, você muda uma regra e observa o que acontece com o conjunto.</p>`],
 
-    ['#e8a04a', 'De onde vem a ideia: o Jogo da Vida', `
-      <p>Pense numa plateia fazendo a “ola” no estádio. Ninguém comanda: cada pessoa só repara em quem está ao lado, levanta e senta. A onda aparece sozinha.</p>
-      <p>Os matemáticos deram a esse tipo de jogo o nome de <strong>autômato celular</strong>: uma grade de “células” em que cada uma muda de estado conforme as vizinhas. A ideia nasceu quando John von Neumann quis saber se uma máquina conseguiria fazer cópias de si mesma (anos 1940).</p>
-      <p>Depois, John Conway reduziu tudo a um passatempo de tabuleiro com poucas regras de nascer, sobreviver e morrer, e chamou de <em>Life</em>, o <strong>Jogo da Vida</strong>. Martin Gardner contou a história na revista <em>Scientific American</em> (1970) e o jogo ganhou o mundo. A lição que ficou: <strong>regra simples, repetida em muitas células, produz um comportamento que ninguém programou</strong>.</p>
-      <p>No coração, essa conversa é ainda mais antiga. Norbert Wiener e Arturo Rosenblueth descreveram em matemática como o impulso passa por uma rede de elementos excitáveis, pensando no músculo cardíaco (1946). Gordon Moe e colegas montaram no computador um átrio feito de pequenas unidades e viram a fibrilação atrial se manter em várias ondinhas que vagam pelo tecido (1964). Greenberg e Hastings mostraram que três estados bastam para gerar ondas: <strong>repouso</strong>, <strong>excitado</strong> e <strong>refratário</strong> (1978).</p>
-      <p>O Sincício pertence a essa família de modelos.</p>`],
+    ['#e8a04a', 'O autor e o Jogo da Vida', `
+      <p>O Jogo da Vida foi criado pelo matemático inglês John Conway (1937–2020), quando trabalhava na Universidade de Cambridge. Ficou conhecido quando Martin Gardner o apresentou na revista <em>Scientific American</em> (1970).</p>
+      <p>O tabuleiro é uma grade de casas. Cada casa está <strong>viva</strong> ou <strong>morta</strong> e olha para as <strong>8 vizinhas</strong> em volta. A cada rodada, todas as casas mudam ao mesmo tempo, seguindo três regras:</p>
+      <p class="sinc-tente"><strong>Sobrevive</strong> a casa viva que tem 2 ou 3 vizinhas vivas.<br><strong>Morre</strong> a casa viva com menos de 2 vizinhas (solidão) ou com mais de 3 (aperto).<br><strong>Nasce</strong> uma casa nova onde há exatamente 3 vizinhas vivas.</p>
+      <p>É um jogo sem jogador: você só escolhe como a grade começa. Depois, ela anda sozinha. Com essas três regras aparecem figuras que ficam paradas, figuras que piscam e figuras que andam pela grade. Ninguém desenhou essas figuras. Elas <strong>emergem</strong> da repetição da regra.</p>
+      <p>Conway chamou o jogo de <em>Life</em> porque o sobe e desce das casas lembra uma população de seres vivos: nasce, cresce, some.</p>`],
+
+    ['#c9b6ff', 'O que é um autômato celular', `
+      <p>O Jogo da Vida é o exemplo mais famoso de <strong>autômato celular</strong>. A ideia nasceu com John von Neumann, que queria saber se uma máquina conseguiria fazer cópias de si mesma (anos 1940).</p>
+      <p>Todo autômato celular tem cinco peças:</p>
+      <p class="sinc-tente"><strong>Casa</strong>: cada quadradinho da grade.<br><strong>Estado</strong>: como a casa está agora (viva ou morta, por exemplo).<br><strong>Vizinhança</strong>: quem a casa enxerga.<br><strong>Regra</strong>: o que a casa faz conforme o estado das vizinhas.<br><strong>Geração</strong>: a rodada em que todas mudam juntas.</p>
+      <p>Pense na “ola” do estádio. Cada pessoa é uma casa. O estado é sentada ou em pé. A vizinhança é quem está ao lado. A regra é: “se a pessoa do lado levantou, eu levanto e depois sento”. Ninguém comanda, e a onda dá a volta no estádio.</p>
+      <p>Trocando os estados, a vizinhança e a regra, a mesma grade serve para estudar fogo em floresta, trânsito, epidemia, boato e tecido vivo.</p>`],
+
+    ['#ff8f85', 'Do Jogo da Vida ao coração', `
+      <p>No coração, essa conversa é ainda mais antiga que o Jogo da Vida. Norbert Wiener e Arturo Rosenblueth descreveram em matemática como o impulso passa por uma rede de elementos excitáveis, pensando no músculo cardíaco (1946).</p>
+      <p>Gordon Moe e colegas montaram no computador um átrio feito de pequenas unidades e viram a fibrilação atrial se manter em várias ondinhas que vagam pelo tecido (1964).</p>
+      <p>Greenberg e Hastings mostraram que três estados bastam para gerar ondas: <strong>repouso</strong>, <strong>excitado</strong> e <strong>refratário</strong> (1978). O Sincício pertence a essa família de modelos.</p>`],
+
+    ['#f2c94c', 'A adaptação para a fisiologia', `
+      <p>O Sincício guarda o esqueleto do Jogo da Vida e troca o recheio. Veja o que ficou e o que mudou.</p>
+      <h3 style="--c:#7dcec4">O que ficou igual</h3>
+      <p>A grade, a vizinhança, a rodada em que todas mudam juntas (aqui chamada de ciclo) e o principal: nenhuma célula comanda as outras.</p>
+      <h3 style="--c:#e8a04a">Os estados</h3>
+      <p>No Jogo da Vida a casa está viva ou morta. No ato Célula · Ritmo, a célula está em <strong>repouso</strong>, <strong>excitada</strong> ou <strong>refratária</strong>, como uma célula do miocárdio ao longo do potencial de ação. Na Célula · Divisão, a casa está vazia, tem uma célula que ainda divide (progenitora) ou uma célula que parou.</p>
+      <h3 style="--c:#ff8fb3">“Nascer” virou disparar</h3>
+      <p>No Jogo da Vida, nasce uma casa com exatamente 3 vizinhas vivas. Aqui, a célula em repouso dispara quando o estímulo das vizinhas excitadas alcança o <strong>limiar</strong>, que você escolhe. É a ideia do limiar de disparo.</p>
+      <h3 style="--c:#8fb4c0">“Morrer” virou descansar</h3>
+      <p>No Jogo da Vida a casa morre de solidão ou de aperto. Aqui a célula excitada não morre: fica <strong>refratária</strong> por alguns ciclos e volta ao repouso. O Jogo da Vida não tem período refratário. Sem ele, a onda voltaria por onde veio.</p>
+      <h3 style="--c:#ff7a70">O que a fisiologia pediu a mais</h3>
+      <p><strong>Marca-passo</strong>: uma célula que dispara sozinha, de tempos em tempos. No Jogo da Vida nada começa sozinho.</p>
+      <p><strong>Acoplamento</strong>: no ato Tecido, a vizinha da ponta e a vizinha do lado têm pesos diferentes, que você regula, como nas fibras do coração. No Jogo da Vida as 8 vizinhas valem o mesmo.</p>
+      <p><strong>Retardo do nodo</strong>: no ato Órgão, uma faixa da grade segura o impulso antes de passar adiante.</p>
+      <p><strong>Alças de controle</strong>: no ato Sistemas, simpático, parassimpático e ventilação mudam as regras de fora para dentro, enquanto a grade funciona.</p>
+      <h3 style="--c:#c9b6ff">Na Divisão</h3>
+      <p>A célula progenitora se divide para uma casa vazia ao lado. Com o freio ligado, ela para quando falta espaço em volta ou quando acaba o seu número de divisões. Com o freio solto, nada a segura.</p>
+      <p class="sinc-tente">O que a adaptação significa: cada regra da grade é uma hipótese sobre o corpo. Quando você muda um controle, está testando o que aquela regra faz com o tecido inteiro.</p>`],
 
     ['#d4534a', 'O que observar em cada ato', `
       <h3 style="--c:#3fb8ac">Célula · Divisão</h3>

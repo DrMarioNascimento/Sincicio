@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Dices, Minus, Pause, Play, Plus, SkipForward, Trash2 } from "lucide-react";
+import { Dices, Hand, Minus, Pause, Play, Plus, SkipForward, Trash2 } from "lucide-react";
+import { useMapa } from "../mapa";
 import {
   applyPreset,
   createWorld,
@@ -139,16 +140,15 @@ export function GameScreen() {
   const worldRef = useRef<World | null>(null);
   if (!worldRef.current) worldRef.current = createWorld("celula", "divisao");
   const playingRef = useRef(false);
-  const zoomRef = useRef(1);
   const viewRef = useRef({ cell: 12 });
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sparkRef = useRef<HTMLCanvasElement>(null);
   const strokeRef = useRef(new Set<number>());
+  const mapaRef = useRef<ReturnType<typeof useMapa> | null>(null);
 
   const [hud, setHud] = useState<Hud>(() => readHud(worldRef.current!));
   const [playing, setPlaying] = useState(false);
-  const [zoom, setZoom] = useState(1);
 
   const publish = () => {
     const w = worldRef.current;
@@ -161,15 +161,13 @@ export function GameScreen() {
     const spark = sparkRef.current;
     const w = worldRef.current;
     if (!stage || !canvas || !w) return;
-    const availW = stage.clientWidth - 24;
-    const availH = stage.clientHeight;
-    if (availW < 8) return;
-    // No zoom 1 a grade inteira cabe na área, na largura e na altura.
-    const fit = Math.floor(Math.min(availW / w.cols, availH > 8 ? availH / w.rows : availW / w.cols));
-    const cell = Math.max(6, fit) * zoomRef.current;
+    // No zoom mínimo a grade inteira cabe na área; daí em diante é como um mapa.
+    const lugar = mapaRef.current?.place();
+    if (!lugar) return;
+    const cell = lugar.cell;
     viewRef.current.cell = cell;
-    const cssW = cell * w.cols;
-    const cssH = cell * w.rows;
+    const cssW = lugar.width;
+    const cssH = lugar.height;
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     canvas.style.width = `${cssW}px`;
     canvas.style.height = `${cssH}px`;
@@ -311,12 +309,19 @@ export function GameScreen() {
     paint(w, x, y);
   };
 
-  const changeZoom = (dir: number) => {
-    const next = Math.min(3, Math.max(1, zoomRef.current + dir));
-    zoomRef.current = next;
-    setZoom(next);
-    layout();
-  };
+  const mapa = useMapa({
+    stageRef,
+    canvasRef,
+    dims: () => worldRef.current,
+    onPaint: (casa, primeiro) => {
+      if (primeiro) strokeRef.current.clear();
+      paintAt(casa.x, casa.y);
+      publish();
+      layout();
+    },
+    onView: () => layout(),
+  });
+  mapaRef.current = mapa;
 
   const division = hud.act === "celula" && hud.mode === "divisao";
   const guia = guiaDe(hud);
@@ -380,29 +385,27 @@ export function GameScreen() {
           grade · {hud.clusters === 1 ? "1 cluster" : `${hud.clusters} clusters`}
         </p>
 
-        <div ref={stageRef} className="flex min-h-36 flex-1 items-center justify-center overflow-auto px-3">
-          <canvas
-            ref={canvasRef}
-            className="touch-none"
-            role="application"
-            aria-label="grade. Arraste para pintar."
-            onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture(e.pointerId);
-              strokeRef.current.clear();
-              const hit = cellFromEvent(e);
-              if (!hit) return;
-              paintAt(hit.x, hit.y);
-              publish();
-              layout();
-            }}
-            onPointerMove={(e) => {
-              if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
-              const hit = cellFromEvent(e);
-              if (!hit) return;
-              paintAt(hit.x, hit.y);
-              layout();
-            }}
-          />
+        <div className="flex min-h-36 flex-1 items-stretch gap-1 pr-2 pl-1">
+          <div ref={stageRef} className="sinc-mapa relative min-w-0 flex-1 touch-none overflow-hidden" {...mapa.eventos}>
+            <canvas ref={canvasRef} className="absolute top-0 left-0" role="application" aria-label={mapa.mover ? "grade. Arraste para mover." : "grade. Arraste para pintar. Use dois dedos para aproximar e mover."} />
+          </div>
+          <div className="flex shrink-0 flex-col items-center justify-center gap-2">
+            <button type="button" onClick={mapa.aproxima} disabled={mapa.limite === "max"} aria-label="Aproximar" className="flex h-10 w-10 items-center justify-center rounded-full bg-panel text-paper disabled:opacity-40">
+              <Plus size={18} />
+            </button>
+            <button type="button" onClick={mapa.afasta} disabled={mapa.limite === "min"} aria-label="Afastar" className="flex h-10 w-10 items-center justify-center rounded-full bg-panel text-paper disabled:opacity-40">
+              <Minus size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={mapa.alternaMover}
+              aria-pressed={mapa.mover}
+              aria-label="Mover a grade com um dedo"
+              className={"flex h-10 w-10 items-center justify-center rounded-full " + (mapa.mover ? "bg-amber text-ink" : "bg-panel text-paper")}
+            >
+              <Hand size={18} />
+            </button>
+          </div>
         </div>
 
         <div className="shrink-0 px-4 pt-2">
@@ -468,24 +471,6 @@ export function GameScreen() {
                 }}
               />
             </label>
-            <button
-              type="button"
-              onClick={() => changeZoom(-1)}
-              disabled={zoom <= 1}
-              aria-label="Reduzir zoom"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-panel text-paper disabled:opacity-40"
-            >
-              <Minus size={18} />
-            </button>
-            <button
-              type="button"
-              onClick={() => changeZoom(1)}
-              disabled={zoom >= 3}
-              aria-label="Aumentar zoom"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-panel text-paper disabled:opacity-40"
-            >
-              <Plus size={18} />
-            </button>
           </div>
 
           <div className="mb-2 flex flex-col">
