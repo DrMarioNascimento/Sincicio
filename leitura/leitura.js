@@ -65,7 +65,7 @@
       <p>Simulador didático para o ensino de Fisiologia Humana. As situações são ilustrativas e não substituem orientação profissional.</p>`]
   ];
 
-  const livro = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7.5 4.5 4 4.5v13c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-13c-3.5 0-6 .5-8 2Z"/><path d="M12 6.5v13"/></svg>';
+  const livro = '<img src="/Sincicio/leitura/livro.webp" alt="" width="26" height="26">';
 
   const abrir = document.createElement('button');
   abrir.type = 'button'; abrir.id = 'sinc-abrir'; abrir.className = 'sinc-btn';
