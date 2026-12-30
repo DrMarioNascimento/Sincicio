@@ -1110,6 +1110,6 @@ export function drawSpark(ctx: CanvasRenderingContext2D, w: World, width: number
     drawLine(w.hist, PALETTE.amber, 1);
     drawLine(w.hist2, PALETTE.teal, 1);
   } else {
-    drawLine(w.hist, w.act === "celula" && w.mode === "divisao" ? PALETTE.teal : PALETTE.amber, 1);
+    drawLine(w.hist, w.act === "celula" && w.mode === "divisao" ? "#c9b6ff" : PALETTE.amber, 1);
   }
 }

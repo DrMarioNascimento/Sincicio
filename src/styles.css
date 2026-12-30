@@ -19,7 +19,7 @@
   --color-coral: #d4534a;
   --color-rest: #1a4560;
   --color-quies: #d5e2ea;
-  --font-sans: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Inter", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --font-display: "Iowan Old Style", Palatino, Georgia, serif;
   --radius-lg: 1rem;
 }
@@ -87,4 +87,83 @@
   *::after {
     transition: none !important;
   }
+}
+
+/* ---------- cards de métricas: borda e brilho na cor da variável ---------- */
+.sinc-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  height: 3.25rem;
+  padding: 0 0.5rem;
+  text-align: center;
+  border-radius: 0.85rem;
+  border: 1.5px solid var(--c);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 16%, #102830), #0e2430);
+  box-shadow:
+    0 0 10px color-mix(in srgb, var(--c) 38%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 3px 0 rgba(5, 16, 20, 0.75);
+}
+.sinc-card dt {
+  font-size: 0.6875rem;
+  line-height: 1.1;
+  color: var(--color-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sinc-card dd {
+  margin: 0.15rem 0 0;
+  font-size: 1rem;
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--c);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sinc-estado {
+  white-space: nowrap;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 0 rgba(5, 16, 20, 0.75);
+}
+.sinc-valor {
+  min-width: 2.2em;
+  text-align: right;
+  font-weight: 700;
+  color: var(--c);
+  font-variant-numeric: tabular-nums;
+}
+.sinc-bola {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff, var(--c) 45%, color-mix(in srgb, var(--c) 55%, #000) 100%);
+  box-shadow: 0 1px 0 rgba(5, 16, 20, 0.7), 0 2px 3px rgba(0, 0, 0, 0.35);
+}
+.sinc-guia {
+  padding: 0.6rem 0.8rem 0.7rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--color-line);
+  background: linear-gradient(180deg, #1c3e4a, #16323c);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 0 rgba(5, 16, 20, 0.75);
+}
+.sinc-guia h2 {
+  margin: 0 0 0.3rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--color-amber);
+}
+.sinc-guia ul {
+  margin: 0;
+  padding-left: 1.05rem;
+  list-style: disc;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--color-paper);
+}
+.sinc-guia li + li {
+  margin-top: 0.25rem;
 }

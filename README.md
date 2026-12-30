@@ -21,9 +21,18 @@ A pasta `leitura/` guarda uma camada que fica fora do pacote gerado (`assets/`):
 As duas são chamadas no `index.html`. Se a página for gerada de novo, mantenha estas duas linhas:
 
 ```html
-<link rel="stylesheet" href="/Sincicio/leitura/leitura.css?v=20261229">
-<script src="/Sincicio/leitura/leitura.js?v=20261229" defer></script>
+<link rel="stylesheet" href="/Sincicio/leitura/leitura.css?v=20261229b">
+<script src="/Sincicio/leitura/leitura.js?v=20261229b" defer></script>
 ```
 
 O código-fonte está em `src/`, com `package.json` e `vite.config.ts`. A área dos quadradinhos é a grade. Células vizinhas no mesmo estado formam um cluster. O relevo é só desenho: não muda as regras.
 
+## Padrão visual dos simuladores
+
+- Uma cor por variável, a mesma no card, no controle deslizante, na legenda e no gráfico (tabela `COR` em `src/components/game-screen.tsx`).
+- Cards de métricas com borda e brilho na cor da variável e altura fixa.
+- No zoom 1 a grade inteira cabe na área; o gráfico fica dentro da própria caixa e tem legenda.
+- Bloco "Como interpretar" em cada ato.
+- Fonte Inter carregada por link no `pages.html`.
+
+Para publicar: `npm install`, `npm run build`, copiar `dist/pages.html` para `index.html` e `dist/assets/` para `assets/`.

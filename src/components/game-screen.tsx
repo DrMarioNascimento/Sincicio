@@ -30,6 +30,104 @@ const SCENARIOS: { id: Scenario; label: string }[] = [
   { id: "caminhada", label: "Caminhada" },
 ];
 
+// Uma cor por variável, a mesma em toda a tela (card, controle, legenda, gráfico).
+const COR: Record<string, string> = {
+  Velocidade: "#9eb4bc",
+  Células: "#c9b6ff",
+  Dividindo: "#3fc2b4",
+  Paradas: "#d5e2ea",
+  "Limite de divisões": "#f2c94c",
+  "Espaço livre para dividir": "#6fb7ff",
+  Batimentos: "#e8a04a",
+  Limiar: "#ff8fb3",
+  "Limiar de disparo": "#ff8fb3",
+  Refratário: "#8fb4c0",
+  "Período refratário": "#8fb4c0",
+  "Período do marca-passo": "#ff7a70",
+  "Acoplamento longitudinal": "#6fb7ff",
+  "Acoplamento transversal": "#c9b6ff",
+  Cobertura: "#7dcec4",
+  Dispersão: "#f2c94c",
+  "Retardo do nodo": "#f2c94c",
+  Intervalo: "#6fb7ff",
+  Simpático: "#ff7a70",
+  Parassimpático: "#6fb7ff",
+  Ventilação: "#9be08a",
+  Pressão: "#e8a04a",
+  Oxigênio: "#7dcec4",
+  Frequência: "#c9b6ff",
+};
+const corDe = (label: string) => COR[label] ?? "#e7eef2";
+
+// Estados da grade: as mesmas cores do desenho.
+const ESTADO = {
+  prog: "#1f8a80",
+  quies: "#d5e2ea",
+  vazio: "#16323c",
+  rest: "#1a4560",
+  exc: "#e8a04a",
+  refr: "#3e5360",
+  pace: "#d4534a",
+};
+
+type Guia = { serie: { cor: string; nome: string }[]; linhas: string[] };
+
+function guiaDe(hud: Hud): Guia {
+  if (hud.act === "celula" && hud.mode === "divisao") {
+    return {
+      serie: [{ cor: COR["Células"]!, nome: "Grade ocupada" }],
+      linhas: [
+        "Verde é a célula que ainda divide. Clara é a célula que parou.",
+        "O gráfico mostra quanto da grade está ocupado a cada ciclo.",
+        "Compare a curva com o freio ligado e com o freio solto.",
+      ],
+    };
+  }
+  if (hud.act === "tecido") {
+    return {
+      serie: [{ cor: ESTADO.exc, nome: "Células excitadas" }],
+      linhas: [
+        "Cobertura: quantas fileiras a frente de onda alcançou do outro lado.",
+        "Dispersão: diferença, em ciclos, entre a primeira e a última fileira atingida. Quanto menor, mais plana a frente.",
+        "O gráfico mostra a parte da grade que está excitada a cada ciclo.",
+      ],
+    };
+  }
+  if (hud.act === "orgao") {
+    return {
+      serie: [
+        { cor: ESTADO.exc, nome: "Grade excitada" },
+        { cor: COR["Oxigênio"]!, nome: "Ventrículo excitado" },
+      ],
+      linhas: [
+        "Intervalo: quantos ciclos o impulso leva para atravessar o nodo, do átrio ao ventrículo.",
+        "Com o intervalo entre 6 e 10 ciclos, o átrio dispara antes do ventrículo.",
+        "No gráfico, a curva do ventrículo aparece depois da curva da grade.",
+      ],
+    };
+  }
+  if (hud.act === "sistemas") {
+    return {
+      serie: [
+        { cor: COR["Pressão"]!, nome: "Pressão" },
+        { cor: COR["Oxigênio"]!, nome: "Oxigênio" },
+      ],
+      linhas: [
+        "Homeostase: pressão e oxigênio na faixa ao mesmo tempo.",
+        "Frequência é um valor relativo do modelo, sem unidade.",
+        "Mude uma alça por vez e acompanhe as duas curvas.",
+      ],
+    };
+  }
+  return {
+    serie: [{ cor: ESTADO.exc, nome: "Células excitadas" }],
+    linhas: [
+      "Âmbar é a célula excitada. Cinza é a refratária, que ainda não responde. Azul é a célula em repouso.",
+      "O gráfico mostra a parte da grade que está excitada. Cada pico conta um batimento.",
+    ],
+  };
+}
+
 function toneClass(tone: Hud["tone"]) {
   if (tone === "ok") return "bg-teal text-ink";
   if (tone === "bad") return "bg-coral text-paper";
@@ -63,10 +161,12 @@ export function GameScreen() {
     const spark = sparkRef.current;
     const w = worldRef.current;
     if (!stage || !canvas || !w) return;
-    const availW = stage.clientWidth;
+    const availW = stage.clientWidth - 24;
+    const availH = stage.clientHeight;
     if (availW < 8) return;
-    const fitW = Math.floor(availW / w.cols);
-    const cell = Math.max(8, fitW * zoomRef.current);
+    // No zoom 1 a grade inteira cabe na área, na largura e na altura.
+    const fit = Math.floor(Math.min(availW / w.cols, availH > 8 ? availH / w.rows : availW / w.cols));
+    const cell = Math.max(6, fit) * zoomRef.current;
     viewRef.current.cell = cell;
     const cssW = cell * w.cols;
     const cssH = cell * w.rows;
@@ -85,7 +185,7 @@ export function GameScreen() {
     ctx.imageSmoothingEnabled = false;
     drawGrid(ctx, w, cell);
     if (spark) {
-      const sw = stage.clientWidth;
+      const sw = Math.max(8, (spark.parentElement?.clientWidth ?? stage.clientWidth) - 32);
       const sh = 36;
       spark.style.width = `${sw}px`;
       spark.style.height = `${sh}px`;
@@ -219,6 +319,7 @@ export function GameScreen() {
   };
 
   const division = hud.act === "celula" && hud.mode === "divisao";
+  const guia = guiaDe(hud);
 
   return (
     <main className="flex h-dvh justify-center overflow-hidden bg-ink text-paper">
@@ -228,7 +329,7 @@ export function GameScreen() {
             <h1 className="font-display text-2xl leading-none tracking-tight">Sincício</h1>
             <p className="text-xs text-muted">ciclo {hud.tick}</p>
           </div>
-          <p className="mt-1 text-sm leading-snug text-muted">{hud.goal}</p>
+          <p className="mt-1 min-h-[2.75em] text-sm leading-snug text-muted max-[340px]:min-h-[4.125em]">{hud.goal}</p>
         </header>
 
         <nav className="flex shrink-0 gap-2 overflow-x-auto px-4 pb-2" aria-label="Atos">
@@ -279,7 +380,7 @@ export function GameScreen() {
           grade · {hud.clusters === 1 ? "1 cluster" : `${hud.clusters} clusters`}
         </p>
 
-        <div ref={stageRef} className="flex min-h-0 flex-1 items-center justify-center overflow-auto px-3">
+        <div ref={stageRef} className="flex min-h-36 flex-1 items-center justify-center overflow-auto px-3">
           <canvas
             ref={canvasRef}
             className="touch-none"
@@ -306,20 +407,31 @@ export function GameScreen() {
 
         <div className="shrink-0 px-4 pt-2">
           <canvas ref={sparkRef} className="block w-full rounded-lg" aria-hidden="true" />
+          <ul className="mt-1 flex h-4 items-center gap-x-4 text-xs text-muted" aria-label="Curvas do gráfico">
+            {guia.serie.map((g) => (
+              <li key={g.nome} className="flex items-center gap-1.5 whitespace-nowrap">
+                <Bola cor={g.cor} />
+                {g.nome}
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <section className="max-h-[38dvh] shrink-0 overflow-y-auto px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <p className={`rounded-full px-3 py-1.5 text-sm font-medium ${toneClass(hud.tone)}`}>{hud.status}</p>
-            <dl className="flex gap-3 text-right text-xs text-muted">
-              {hud.stats.map((s) => (
-                <div key={s.label}>
-                  <dt>{s.label}</dt>
-                  <dd className="text-sm text-paper">{s.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+        <section className="max-h-[38dvh] min-h-24 shrink overflow-y-auto px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <p
+            role="status"
+            className={`sinc-estado mb-2 flex h-9 items-center justify-center rounded-full px-3 text-center text-sm font-medium ${toneClass(hud.tone)}`}
+          >
+            {hud.status}
+          </p>
+          <dl className="mb-3 grid gap-2" style={{ gridTemplateColumns: `repeat(${hud.stats.length}, minmax(0, 1fr))` }}>
+            {hud.stats.map((s) => (
+              <div key={s.label} className="sinc-card" style={{ "--c": corDe(s.label) } as React.CSSProperties}>
+                <dt>{s.label}</dt>
+                <dd>{s.value}</dd>
+              </div>
+            ))}
+          </dl>
 
           <div className="mb-2 flex items-center gap-2">
             <button
@@ -338,8 +450,11 @@ export function GameScreen() {
             >
               <SkipForward size={20} />
             </button>
-            <label className="flex min-w-0 flex-1 flex-col text-xs text-muted">
-              Velocidade {hud.speed}
+            <label className="flex min-w-0 flex-1 flex-col text-xs text-muted" style={{ "--c": corDe("Velocidade") } as React.CSSProperties}>
+              <span className="flex justify-between">
+                <span>Velocidade</span>
+                <span className="tabular-nums text-paper">{hud.speed}</span>
+              </span>
               <input
                 type="range"
                 min={1}
@@ -579,17 +694,17 @@ export function GameScreen() {
           <div className="mb-2 flex gap-2 overflow-x-auto" aria-label="Pincéis">
             {division ? (
               <>
-                <BrushButton active={hud.brush === "prog"} onClick={() => setBrush("prog")} label="Progenitora" swatch="bg-teal" />
-                <BrushButton active={hud.brush === "quies"} onClick={() => setBrush("quies")} label="Parada" swatch="bg-quies" />
-                <BrushButton active={hud.brush === "erase"} onClick={() => setBrush("erase")} label="Apagar" swatch="bg-ink-2" />
+                <BrushButton active={hud.brush === "prog"} onClick={() => setBrush("prog")} label="Progenitora" swatch={ESTADO.prog} />
+                <BrushButton active={hud.brush === "quies"} onClick={() => setBrush("quies")} label="Parada" swatch={ESTADO.quies} />
+                <BrushButton active={hud.brush === "erase"} onClick={() => setBrush("erase")} label="Apagar" swatch={ESTADO.vazio} />
               </>
             ) : (
               <>
-                <BrushButton active={hud.brush === "excite"} onClick={() => setBrush("excite")} label="Estímulo" swatch="bg-amber" />
+                <BrushButton active={hud.brush === "excite"} onClick={() => setBrush("excite")} label="Estímulo" swatch={ESTADO.exc} />
                 {hud.act !== "sistemas" && (
-                  <BrushButton active={hud.brush === "pace"} onClick={() => setBrush("pace")} label="Marca-passo" swatch="bg-coral" />
+                  <BrushButton active={hud.brush === "pace"} onClick={() => setBrush("pace")} label="Marca-passo" swatch={ESTADO.pace} />
                 )}
-                <BrushButton active={hud.brush === "erase"} onClick={() => setBrush("erase")} label="Apagar" swatch="bg-rest" />
+                <BrushButton active={hud.brush === "erase"} onClick={() => setBrush("erase")} label="Apagar" swatch={ESTADO.rest} />
               </>
             )}
           </div>
@@ -626,17 +741,27 @@ export function GameScreen() {
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
             {division ? (
               <>
-                <Legend swatch="bg-teal" label="Progenitora" />
-                <Legend swatch="bg-quies" label="Parada" />
+                <Legend swatch={ESTADO.prog} label="Progenitora" />
+                <Legend swatch={ESTADO.quies} label="Parada" />
               </>
             ) : (
               <>
-                <Legend swatch="bg-rest" label="Repouso" />
-                <Legend swatch="bg-amber" label="Excitada" />
-                <Legend swatch="bg-line" label="Refratária" />
+                <Legend swatch={ESTADO.rest} label="Repouso" />
+                <Legend swatch={ESTADO.exc} label="Excitada" />
+                <Legend swatch={ESTADO.refr} label="Refratária" />
+                {hud.act !== "sistemas" && <Legend swatch={ESTADO.pace} label="Marca-passo" />}
               </>
             )}
           </ul>
+
+          <aside className="sinc-guia mt-3" aria-label="Como interpretar">
+            <h2>Como interpretar</h2>
+            <ul>
+              {guia.linhas.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </aside>
         </section>
       </div>
     </main>
@@ -662,10 +787,16 @@ function Slider({
 }) {
   const shown = Number.isInteger(step) ? String(value) : value.toFixed(1);
   return (
-    <label className={"flex flex-col text-xs text-muted " + (disabled ? "opacity-40" : "")}>
-      <span className="flex justify-between">
-        <span>{label}</span>
-        <span className="text-paper">{shown}</span>
+    <label
+      className={"flex flex-col text-xs text-muted " + (disabled ? "opacity-40" : "")}
+      style={{ "--c": corDe(label) } as React.CSSProperties}
+    >
+      <span className="flex items-center justify-between">
+        <span className="flex items-center gap-1.5">
+          <Bola cor={corDe(label)} />
+          {label}
+        </span>
+        <span className="sinc-valor">{shown}</span>
       </span>
       <input
         type="range"
@@ -701,7 +832,7 @@ function BrushButton({
         (active ? "bg-paper text-ink" : "bg-ink-2 text-paper")
       }
     >
-      <span className={`h-3 w-3 rounded-full ${swatch}`} />
+      <Bola cor={swatch} />
       {label}
     </button>
   );
@@ -710,8 +841,12 @@ function BrushButton({
 function Legend({ swatch, label }: { swatch: string; label: string }) {
   return (
     <li className="flex items-center gap-1.5">
-      <span className={`h-2.5 w-2.5 rounded-sm ${swatch}`} />
+      <Bola cor={swatch} />
       {label}
     </li>
   );
+}
+
+function Bola({ cor }: { cor: string }) {
+  return <span className="sinc-bola" style={{ "--c": cor } as React.CSSProperties} aria-hidden="true" />;
 }
