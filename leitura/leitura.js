@@ -1,0 +1,127 @@
+// Camada de leitura do Sincício: botão Leitura, painel com contexto, origem e
+// referências, e rodapé com a assinatura. Fica fora do pacote gerado (assets/).
+(() => {
+  'use strict';
+  if (document.getElementById('sinc-abrir')) return;
+
+  const secoes = [
+    ['#1f8a80', 'O que você tem na mão', `
+      <p>Cada quadradinho da grade é uma célula. Nenhuma delas enxerga o conjunto: cada uma só olha para as vizinhas e segue poucas regras. Mesmo assim, a grade inteira cresce, para, dispara e conduz.</p>
+      <p>O coração funciona assim. As células do miocárdio são ligadas umas às outras por <strong>junções comunicantes</strong> (<em>gap junctions</em>), que deixam o impulso elétrico passar de célula em célula. Por isso o músculo cardíaco se comporta como se fosse uma célula só: um <strong>sincício funcional</strong>. Daí o nome.</p>
+      <p>O Sincício sobe quatro degraus: <strong>Célula</strong>, <strong>Tecido</strong>, <strong>Órgão</strong> e <strong>Sistemas</strong>. Em cada um, você muda uma regra e observa o que acontece com o conjunto.</p>`],
+
+    ['#e8a04a', 'De onde vem a ideia: o Jogo da Vida', `
+      <p>Pense numa plateia fazendo a “ola” no estádio. Ninguém comanda: cada pessoa só repara em quem está ao lado, levanta e senta. A onda aparece sozinha.</p>
+      <p>Os matemáticos deram a esse tipo de jogo o nome de <strong>autômato celular</strong>: uma grade de “células” em que cada uma muda de estado conforme as vizinhas. A ideia nasceu quando John von Neumann quis saber se uma máquina conseguiria fazer cópias de si mesma (anos 1940).</p>
+      <p>Depois, John Conway reduziu tudo a um passatempo de tabuleiro com poucas regras de nascer, sobreviver e morrer, e chamou de <em>Life</em>, o <strong>Jogo da Vida</strong>. Martin Gardner contou a história na revista <em>Scientific American</em> (1970) e o jogo ganhou o mundo. A lição que ficou: <strong>regra simples, repetida em muitas células, produz um comportamento que ninguém programou</strong>.</p>
+      <p>No coração, essa conversa é ainda mais antiga. Norbert Wiener e Arturo Rosenblueth descreveram em matemática como o impulso passa por uma rede de elementos excitáveis, pensando no músculo cardíaco (1946). Gordon Moe e colegas montaram no computador um átrio feito de pequenas unidades e viram a fibrilação atrial se manter em várias ondinhas que vagam pelo tecido (1964). Greenberg e Hastings mostraram que três estados bastam para gerar ondas: <strong>repouso</strong>, <strong>excitado</strong> e <strong>refratário</strong> (1978).</p>
+      <p>O Sincício pertence a essa família de modelos.</p>`],
+
+    ['#d4534a', 'O que observar em cada ato', `
+      <h3 style="--c:#3fb8ac">Célula · Divisão</h3>
+      <p>Com o freio ligado, a linhagem se divide enquanto há espaço livre e para quando chega ao limite de divisões. No laboratório acontece algo parecido: células normais em cultura param de se multiplicar quando a placa fica cheia (inibição dependente de densidade) e têm um número limitado de divisões (limite de Hayflick).</p>
+      <p class="sinc-tente">Desligue o freio e compare. Crescer sem “ouvir” as vizinhas é uma das marcas das células tumorais.</p>
+
+      <h3 style="--c:#e8a04a">Célula · Ritmo</h3>
+      <p>Três ideias mandam aqui. <strong>Limiar</strong>: quanto estímulo das vizinhas é preciso para a célula disparar. <strong>Período refratário</strong>: o tempo em que a célula que acabou de disparar não responde de novo. <strong>Marca-passo</strong>: a célula que dispara sozinha, de tempos em tempos, como fazem as do nodo sinoatrial.</p>
+      <p>No coração, quando duas frentes de onda se encontram, cada uma dá de cara com tecido refratário e as duas se apagam. É o período refratário que faz o impulso andar só para a frente.</p>
+      <p class="sinc-tente">Use o padrão Dois focos e observe o encontro das ondas na grade.</p>
+
+      <h3 style="--c:#ff8f85">Tecido</h3>
+      <p>O impulso anda mais rápido ao longo da fibra do que de lado, porque as junções comunicantes se concentram nas pontas das células, nos discos intercalares. Isso se chama <strong>condução anisotrópica</strong>.</p>
+      <p>Quando o acoplamento entre as células cai muito, como em áreas de fibrose ou de isquemia, a condução fica lenta e pode falhar. É o terreno da <strong>reentrada</strong>: a onda dá a volta e excita de novo o tecido por onde já passou, mecanismo de várias taquiarritmias.</p>
+      <p class="sinc-tente">Baixe o acoplamento transversal e observe o formato e a velocidade da frente de onda.</p>
+
+      <h3 style="--c:#9ecbff">Órgão</h3>
+      <p>O nodo atrioventricular segura o impulso por cerca de um décimo de segundo. Esse atraso dá tempo para o átrio terminar de encher o ventrículo antes de o ventrículo contrair. No eletrocardiograma, ele faz parte do intervalo PR.</p>
+      <p class="sinc-tente">Aumente o retardo do nodo. É a lógica do bloqueio atrioventricular: primeiro o impulso demora a passar; depois deixa de passar, e o ventrículo não dispara.</p>
+
+      <h3 style="--c:#c9b6ff">Sistemas</h3>
+      <p>Aqui o coração deixa de trabalhar sozinho. O <strong>simpático</strong> acelera o marca-passo e aumenta a força de contração; o <strong>parassimpático</strong> (nervo vago) freia.</p>
+      <p>Ao levantar, parte do sangue desce para as pernas, o retorno venoso diminui e a pressão tende a cair. Os barorreceptores percebem a queda e o simpático compensa em poucos segundos. Na caminhada, o músculo pede mais oxigênio: frequência cardíaca e ventilação sobem juntas.</p>
+      <p class="sinc-tente">Em cada situação, seu trabalho é manter pressão e oxigênio na faixa.</p>`],
+
+    ['#9eb4bc', 'O que o modelo não é', `
+      <p>O Sincício é um modelo didático e qualitativo. O tempo é contado em ciclos, não em milissegundos, e os valores dos controles não são medidas do corpo.</p>
+      <p>Uma célula de verdade tem canais iônicos, correntes e um potencial de ação com forma própria. Aqui ela tem poucos estados. O ganho é enxergar o que nasce da vizinhança: propagação, colisão, bloqueio e crescimento.</p>
+      <p>Não serve para diagnóstico nem para decisão clínica.</p>`],
+
+    ['#7fd0c8', 'Referências', `
+      <ol class="sinc-refs">
+        <li>Abercrombie M, Heaysman JEM. Observations on the social behaviour of cells in tissue culture. II. “Monolayering” of fibroblasts. <em>Exp Cell Res</em>. 1954;6(2):293-306.</li>
+        <li>Gardner M. Mathematical Games: The fantastic combinations of John Conway’s new solitaire game “life”. <em>Sci Am</em>. 1970;223(4):120-123.</li>
+        <li>Greenberg JM, Hastings SP. Spatial patterns for discrete models of diffusion in excitable media. <em>SIAM J Appl Math</em>. 1978;34(3):515-523.</li>
+        <li>Hall JE, Hall ME. <em>Guyton and Hall Textbook of Medical Physiology</em>. 14th ed. Philadelphia: Elsevier; 2021.</li>
+        <li>Hayflick L, Moorhead PS. The serial cultivation of human diploid cell strains. <em>Exp Cell Res</em>. 1961;25:585-621.</li>
+        <li>Moe GK, Rheinboldt WC, Abildskov JA. A computer model of atrial fibrillation. <em>Am Heart J</em>. 1964;67(2):200-220.</li>
+        <li>Spach MS, Miller WT 3rd, Geselowitz DB, Barr RC, Kootsey JM, Johnson EA. The discontinuous nature of propagation in normal canine cardiac muscle. Evidence for recurrent discontinuities of intracellular resistance that affect the membrane currents. <em>Circ Res</em>. 1981;48(1):39-54.</li>
+        <li>Stoker MGP, Rubin H. Density dependent inhibition of cell growth in culture. <em>Nature</em>. 1967;215:171-172.</li>
+        <li>von Neumann J. <em>Theory of Self-Reproducing Automata</em>. Edited and completed by Burks AW. Urbana: University of Illinois Press; 1966.</li>
+        <li>Wiener N, Rosenblueth A. The mathematical formulation of the problem of conduction of impulses in a network of connected excitable elements, specifically in cardiac muscle. <em>Arch Inst Cardiol Mex</em>. 1946;16(3):205-265.</li>
+      </ol>`],
+
+    ['#e7eef2', 'Autoria', `
+      <p><strong>© Prof. Mário César Nascimento, PhD · Fisiologia Interativa</strong></p>
+      <p>Simulador didático para o ensino de Fisiologia Humana. As situações são ilustrativas e não substituem orientação profissional.</p>`]
+  ];
+
+  const livro = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7.5 4.5 4 4.5v13c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-13c-3.5 0-6 .5-8 2Z"/><path d="M12 6.5v13"/></svg>';
+
+  const abrir = document.createElement('button');
+  abrir.type = 'button'; abrir.id = 'sinc-abrir'; abrir.className = 'sinc-btn';
+  abrir.setAttribute('aria-haspopup', 'dialog');
+  abrir.innerHTML = livro + '<span>Leitura</span>';
+
+  const painel = document.createElement('div');
+  painel.id = 'sinc-leitura'; painel.hidden = true;
+  painel.innerHTML = `
+    <div class="sinc-painel" role="dialog" aria-modal="true" aria-labelledby="sinc-titulo">
+      <div class="sinc-topo">
+        <h2 id="sinc-titulo" tabindex="-1">Leitura<small>Contexto, origem e referências do Sincício</small></h2>
+        <button type="button" class="sinc-btn" data-fechar>Fechar</button>
+      </div>
+      <div class="sinc-corpo">${secoes.map(([cor, titulo, texto], i) => `
+        <details${i === 0 ? ' open' : ''}>
+          <summary><span class="sinc-bola" style="--c:${cor}"></span>${titulo}</summary>
+          <div class="sinc-texto">${texto}</div>
+        </details>`).join('')}
+      </div>
+      <div class="sinc-pe"><button type="button" class="sinc-btn" data-fechar>Entendi</button></div>
+    </div>`;
+
+  const rodape = document.createElement('footer');
+  rodape.id = 'sinc-rodape';
+  rodape.innerHTML = '<p>Simuladores interativos utilizados nas disciplinas de Fisiologia Humana do Prof. Dr. Mário César Nascimento ©</p>';
+
+  document.body.append(abrir, rodape, painel);
+
+  const raiz = document.getElementById('root');
+  const mostra = () => {
+    painel.hidden = false;
+    if (raiz) raiz.inert = true;
+    rodape.inert = true; abrir.inert = true;
+    painel.querySelector('.sinc-corpo').scrollTop = 0;
+    painel.querySelector('#sinc-titulo').focus({ preventScroll: true });
+  };
+  const esconde = () => {
+    painel.hidden = true;
+    if (raiz) raiz.inert = false;
+    rodape.inert = false; abrir.inert = false;
+    abrir.focus({ preventScroll: true });
+  };
+  abrir.addEventListener('click', mostra);
+  painel.addEventListener('click', e => { if (e.target === painel || e.target.closest('[data-fechar]')) esconde(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !painel.hidden) esconde(); });
+
+  // uma seção aberta por vez: a leitura cabe melhor na tela do celular
+  painel.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => {
+    if (!d.open) return;
+    painel.querySelectorAll('details[open]').forEach(o => { if (o !== d) o.open = false; });
+  }));
+
+  const mede = () => document.documentElement.style.setProperty('--sinc-rodape', rodape.offsetHeight + 'px');
+  mede();
+  addEventListener('resize', mede);
+  if ('ResizeObserver' in window) new ResizeObserver(mede).observe(rodape);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(mede);
+})();
