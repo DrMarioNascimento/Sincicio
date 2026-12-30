@@ -21,7 +21,7 @@ A pasta `leitura/` guarda uma camada que fica fora do pacote gerado (`assets/`):
 As duas são chamadas no `index.html`. Se a página for gerada de novo, mantenha estas duas linhas:
 
 ```html
-<link rel="stylesheet" href="/Sincicio/leitura/leitura.css?v=20261230">
+<link rel="stylesheet" href="/Sincicio/leitura/leitura.css?v=20261230b">
 <script src="/Sincicio/leitura/leitura.js?v=20261230" defer></script>
 ```
 

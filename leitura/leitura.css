@@ -5,7 +5,7 @@
 
 /* ---------- espaço para o rodapé e para o botão Leitura ---------- */
 #root main.h-dvh { height: calc(100dvh - var(--sinc-rodape)); }
-#root header > div:first-child { padding-right: 6.9rem; }
+#root header > div:first-child { padding-right: 7.6rem; }
 
 /* ---------- profundidade nos botões do simulador ---------- */
 #root button {
@@ -181,7 +181,7 @@
 
 @media (max-width: 380px) {
   #sinc-rodape p { font-size: .625rem; }
-  #root header > div:first-child { padding-right: 6.6rem; }
+  #root header > div:first-child { padding-right: 7.3rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   #root button, .sinc-btn, .sinc-corpo summary::after { transition: none; }
