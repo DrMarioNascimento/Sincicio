@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #102830;
+  --color-night: #16130f;
+  --color-sheet: #241c16;
+  --color-rule: #3d3228;
+  --color-cream: #f3ecdf;
+  --color-quiet: #b3a394;
+  --color-signal: #e6a23c;
+  --color-ink-2: #16323c;
+  --color-panel: #1c3e4a;
+  --color-line: #2f5664;
+  --color-paper: #e7eef2;
+  --color-muted: #9eb4bc;
+  --color-teal: #1f8a80;
+  --color-teal-2: #7dcec4;
+  --color-amber: #e8a04a;
+  --color-coral: #d4534a;
+  --color-rest: #1a4560;
+  --color-quies: #d5e2ea;
+  --font-sans: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Iowan Old Style", Palatino, Georgia, serif;
+  --radius-lg: 1rem;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  input[type="range"] {
+    appearance: none;
+    height: 2.75rem;
+    width: 100%;
+    background: transparent;
+  }
+
+  input[type="range"]:focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 2px;
+    border-radius: 999px;
+  }
+
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 0.25rem;
+    background: var(--color-line);
+    border-radius: 999px;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-top: -0.75rem;
+    border-radius: 999px;
+    background: var(--color-amber);
+    border: 2px solid var(--color-ink);
+  }
+
+  input[type="range"]::-moz-range-track {
+    height: 0.25rem;
+    background: var(--color-line);
+    border-radius: 999px;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    background: var(--color-amber);
+    border: 2px solid var(--color-ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}

@@ -24,3 +24,6 @@ As duas são chamadas no `index.html`. Se a página for gerada de novo, mantenha
 <link rel="stylesheet" href="/Sincicio/leitura/leitura.css?v=20261229">
 <script src="/Sincicio/leitura/leitura.js?v=20261229" defer></script>
 ```
+
+O código-fonte está em `src/`, com `package.json` e `vite.config.ts`. A área dos quadradinhos é a grade. Células vizinhas no mesmo estado formam um cluster. O relevo é só desenho: não muda as regras.
+
